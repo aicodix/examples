@@ -5,7 +5,9 @@ Copyright 2020 Ahmet Inan <inan@aicodix.de>
 */
 
 #include <iostream>
+#include <cstring>
 #include <cmath>
+using std::min;
 #include "complex.hh"
 #include "hilbert.hh"
 #include "fmd.hh"
