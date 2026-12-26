@@ -13,11 +13,18 @@ Copyright 2019 Ahmet Inan <inan@aicodix.de>
 #include "biquad.hh"
 
 template <typename CMPLX>
-CMPLX input()
+CMPLX input(int rate)
 {
 	unsigned char inp[2];
 	if (fread_unlocked(inp, 2, 1, stdin) != 1)
 		exit(0);
+	static int samples = 0, clipped = 0;
+	clipped += inp[0] == 0 || inp[0] == 255 || inp[1] == 0 || inp[1] == 255;
+	if (++samples >= rate) {
+		if (clipped > samples / 1000)
+			fprintf(stderr, "%.1f%% of the samples are overdriven, lower the gain!\n", (100. * clipped) / samples);
+		samples = clipped = 0;
+	}
 	typename CMPLX::value_type
 		real(inp[0]),
 		imag(inp[1]),
@@ -78,7 +85,7 @@ int main(int argc, char **argv)
 		for (; m < mrate; m += orate, i -= irate) {
 			cmplx iq(0);
 			for (; i < irate; i += mrate) {
-				iq = input<cmplx>();
+				iq = input<cmplx>(irate);
 				iq = iflp(iq);
 			}
 			tmp = demod(iq);
