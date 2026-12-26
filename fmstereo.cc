@@ -67,7 +67,7 @@ int main(int argc, char **argv)
 	osc.omega(19000, mrate);
 	DSP::EMACascade<cmplx, value, 3> lowpass;
 	lowpass.cutoff(200, mrate);
-	DSP::BiquadCascade<cmplx, value, 2> aalp;
+	DSP::BiquadCascade<cmplx, value, 4> aalp;
 	int fmfc = 15000;
 	int aafc = (orate * 9) / 20;
 	if (aafc > fmfc)

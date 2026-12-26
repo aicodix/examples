@@ -62,7 +62,7 @@ int main(int argc, char **argv)
 	demod.bandwidth(value(150000) / value(mrate));
 	DSP::Biquad<value, value> notch;
 	notch.notch(19000, mrate, 24);
-	DSP::BiquadCascade<value, value, 2> aalp;
+	DSP::BiquadCascade<value, value, 4> aalp;
 	int fmfc = 15000;
 	int aafc = (orate * 9) / 20;
 	if (aafc > fmfc)
