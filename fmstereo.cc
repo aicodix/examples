@@ -100,15 +100,14 @@ int main(int argc, char **argv)
 			}
 			value phase = demod(iq);
 			cmplx carrier = osc();
-			cmplx pilot = lowpass(phase * conj(carrier));
+			cmplx pilot = lowpass(phase * conj(carrier)) * carrier;
 			// cancel the pilot
-			value mono = phase - value(2) * (pilot * carrier).real();
-			// double the 19kHz of the pilot to get the 38kHz of L-R
-			cmplx twice = pilot * carrier * pilot * carrier;
+			value mono = phase - value(2) * pilot.real();
 			value side(0);
 			// half of the nominal pilot, less than that is mono
+			// dividing by the conjugate doubles 19kHz to the 38kHz of L-R
 			if (norm(pilot) > value(0.0005))
-				side = value(-2) * mono * twice.imag() / norm(pilot);
+				side = value(-2) * mono * (pilot / conj(pilot)).imag();
 			tmp = cmplx(mono + side, mono - side);
 			tmp = aalp(tmp);
 			tmp = deemp(tmp);
