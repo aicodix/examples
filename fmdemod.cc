@@ -60,8 +60,10 @@ int region(const char *str)
 
 int main(int argc, char **argv)
 {
-	if (argc != 5)
+	if (argc != 5) {
+		fprintf(stderr, "usage: %s IRATE MRATE ORATE REGION\n", argv[0]);
 		return 1;
+	}
 	int irate = atoi(argv[1]);
 	int mrate = atoi(argv[2]);
 	int orate = atoi(argv[3]);

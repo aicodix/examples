@@ -16,6 +16,8 @@ rtl_sdr -f $FREQ -g $GAIN -s $IRATE - | ./fmdemod $IRATE $MRATE $ORATE $REGION |
 
 If a strong station sounds noisy, the dongle may be overloaded: lower the gain. Weak stations need more.
 
+Choose rates that divide evenly, ```IRATE``` by ```MRATE``` and ```MRATE``` by ```ORATE```, as anything else adds noise.
+
 ### [fmstereo.cc](fmstereo.cc)
 
 [Frequency modulation](https://en.wikipedia.org/wiki/Frequency_modulation) [demodulation](https://en.wikipedia.org/wiki/Demodulation) of commercial [stereo](https://en.wikipedia.org/wiki/Stereophonic_sound) [FM broadcasting](https://en.wikipedia.org/wiki/FM_broadcasting).
