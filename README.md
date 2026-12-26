@@ -7,11 +7,14 @@ Some examples of using our DSP code library
 ```
 REGION=1
 FREQ=106.4M
+GAIN=20
 IRATE=2400000
 MRATE=480000
 ORATE=48000
-rtl_sdr -f $FREQ -s $IRATE - | ./fmdemod $IRATE $MRATE $ORATE $REGION | aplay -t raw -c 1 -r $ORATE -f float
+rtl_sdr -f $FREQ -g $GAIN -s $IRATE - | ./fmdemod $IRATE $MRATE $ORATE $REGION | aplay -t raw -c 1 -r $ORATE -f float
 ```
+
+If a strong station sounds noisy, the dongle may be overloaded: lower the gain. Weak stations need more.
 
 ### [fmstereo.cc](fmstereo.cc)
 
@@ -20,21 +23,23 @@ rtl_sdr -f $FREQ -s $IRATE - | ./fmdemod $IRATE $MRATE $ORATE $REGION | aplay -t
 ```
 REGION=1
 FREQ=106.4M
+GAIN=20
 IRATE=2400000
 MRATE=480000
 ORATE=48000
-rtl_sdr -f $FREQ -s $IRATE - | ./fmstereo $IRATE $MRATE $ORATE $REGION | aplay -t raw -c 2 -r $ORATE -f float
+rtl_sdr -f $FREQ -g $GAIN -s $IRATE - | ./fmstereo $IRATE $MRATE $ORATE $REGION | aplay -t raw -c 2 -r $ORATE -f float
 ```
 
 For lower CPU usage and fewer underruns, choose lower rates and avoid PulseAudio:
 ```
 REGION=1
 FREQ=106.4M
+GAIN=20
 IRATE=1024000
 MRATE=256000
 ORATE=32000
 DEVICE=$(aplay -L | grep -m1 sysdefault)
-rtl_sdr -f $FREQ -s $IRATE - | ./fmstereo $IRATE $MRATE $ORATE $REGION | aplay -t raw -c 2 -r $ORATE -f float -D $DEVICE
+rtl_sdr -f $FREQ -g $GAIN -s $IRATE - | ./fmstereo $IRATE $MRATE $ORATE $REGION | aplay -t raw -c 2 -r $ORATE -f float -D $DEVICE
 ```
 
 ### [fdzp.cc](fdzp.cc)
