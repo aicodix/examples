@@ -75,8 +75,6 @@ int main(int argc, char **argv)
 	iflp.lowpass(100000, irate);
 	DSP::FMD3<cmplx> demod;
 	demod.bandwidth(value(150000) / value(mrate));
-	DSP::Biquad<value, value> notch;
-	notch.notch(19000, mrate, 24);
 	DSP::Phasor<cmplx> osc;
 	osc.omega(19000, mrate);
 	DSP::EMACascade<cmplx, value, 3> lowpass;
@@ -101,9 +99,10 @@ int main(int argc, char **argv)
 				iq = iflp(iq);
 			}
 			value phase = demod(iq);
-			value mono = notch(phase);
 			cmplx carrier = osc();
 			cmplx pilot = lowpass(phase * conj(carrier));
+			// cancel the pilot
+			value mono = phase - value(2) * (pilot * carrier).real();
 			// double the 19kHz of the pilot to get the 38kHz of L-R
 			cmplx twice = pilot * carrier * pilot * carrier;
 			value side(0);
