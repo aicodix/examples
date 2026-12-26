@@ -11,8 +11,7 @@ Copyright 2019 Ahmet Inan <inan@aicodix.de>
 #include "ema.hh"
 #include "fmd.hh"
 #include "biquad.hh"
-#include "normalize.hh"
-#include "calculus.hh"
+#include "phasor.hh"
 
 template <typename CMPLX>
 CMPLX input()
@@ -58,16 +57,16 @@ int main(int argc, char **argv)
 	int knee = region(argv[4]);
 	typedef float value;
 	typedef DSP::Complex<value> cmplx;
-	DSP::EMACascade<cmplx, value, 3> iflp;
-	iflp.cutoff(75000, irate);
-	DSP::NormalizeIQ<cmplx> normalize;
-	normalize.samples(mrate / 10);
-	DSP::FMD5<cmplx> demod;
+	DSP::BiquadCascade<cmplx, value, 2> iflp;
+	iflp.lowpass(100000, irate);
+	DSP::FMD3<cmplx> demod;
 	demod.bandwidth(value(150000) / value(mrate));
-	DSP::Biquad<value, value> notch, bandpass;
+	DSP::Biquad<value, value> notch;
 	notch.notch(19000, mrate, 24);
-	bandpass.bandpass(19000, mrate, 24);
-	DSP::Differentiator<value> diff;
+	DSP::Phasor<cmplx> osc;
+	osc.omega(19000, mrate);
+	DSP::EMACascade<cmplx, value, 3> lowpass;
+	lowpass.cutoff(200, mrate);
 	DSP::BiquadCascade<cmplx, value, 2> aalp;
 	int fmfc = 15000;
 	int aafc = (orate * 9) / 20;
@@ -75,7 +74,7 @@ int main(int argc, char **argv)
 		aafc = fmfc;
 	aalp.lowpass(aafc, mrate);
 	DSP::EMA<cmplx, value> deemp;
-	deemp.cutoff(knee, orate);
+	deemp.cutoff(knee, mrate);
 	DSP::EMA<cmplx, value> bias;
 	bias.cutoff(30, orate);
 
@@ -87,20 +86,20 @@ int main(int argc, char **argv)
 				iq = input<cmplx>();
 				iq = iflp(iq);
 			}
-			iq = normalize(iq);
 			value phase = demod(iq);
-			value pilot = bandpass(phase);
-			value level = notch(phase);
-			value twice = pilot * diff(pilot);
-			value l(0), r(0);
-			if (twice >= value(0))
-				l = value(2) * level;
-			else
-				r = value(2) * level;
-			tmp = cmplx(l, r);
+			value mono = notch(phase);
+			cmplx carrier = osc();
+			cmplx pilot = lowpass(phase * conj(carrier));
+			// double the 19kHz of the pilot to get the 38kHz of L-R
+			cmplx twice = pilot * carrier * pilot * carrier;
+			value side(0);
+			// half of the nominal pilot, less than that is mono
+			if (norm(pilot) > value(0.0005))
+				side = value(-2) * mono * twice.imag() / norm(pilot);
+			tmp = cmplx(mono + side, mono - side);
 			tmp = aalp(tmp);
+			tmp = deemp(tmp);
 		}
-		tmp = deemp(tmp);
 		tmp -= bias(tmp);
 		output(tmp);
 	}

@@ -11,7 +11,6 @@ Copyright 2019 Ahmet Inan <inan@aicodix.de>
 #include "ema.hh"
 #include "fmd.hh"
 #include "biquad.hh"
-#include "normalize.hh"
 
 template <typename CMPLX>
 CMPLX input()
@@ -57,11 +56,9 @@ int main(int argc, char **argv)
 	int knee = region(argv[4]);
 	typedef float value;
 	typedef DSP::Complex<value> cmplx;
-	DSP::EMACascade<cmplx, value, 3> iflp;
-	iflp.cutoff(75000, irate);
-	DSP::NormalizeIQ<cmplx> normalize;
-	normalize.samples(mrate / 10);
-	DSP::FMD5<cmplx> demod;
+	DSP::BiquadCascade<cmplx, value, 2> iflp;
+	iflp.lowpass(100000, irate);
+	DSP::FMD3<cmplx> demod;
 	demod.bandwidth(value(150000) / value(mrate));
 	DSP::Biquad<value, value> notch;
 	notch.notch(19000, mrate, 24);
@@ -72,7 +69,7 @@ int main(int argc, char **argv)
 		aafc = fmfc;
 	aalp.lowpass(aafc, mrate);
 	DSP::EMA<value, value> deemp;
-	deemp.cutoff(knee, orate);
+	deemp.cutoff(knee, mrate);
 	DSP::EMA<value, value> bias;
 	bias.cutoff(30, orate);
 
@@ -84,12 +81,11 @@ int main(int argc, char **argv)
 				iq = input<cmplx>();
 				iq = iflp(iq);
 			}
-			iq = normalize(iq);
 			tmp = demod(iq);
 			tmp = notch(tmp);
 			tmp = aalp(tmp);
+			tmp = deemp(tmp);
 		}
-		tmp = deemp(tmp);
 		tmp -= bias(tmp);
 		output(tmp);
 	}

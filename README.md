@@ -7,9 +7,9 @@ Some examples of using our DSP code library
 ```
 REGION=1
 FREQ=106.4M
-IRATE=2048000
-MRATE=256000
-ORATE=44100
+IRATE=2400000
+MRATE=480000
+ORATE=48000
 rtl_sdr -f $FREQ -s $IRATE - | ./fmdemod $IRATE $MRATE $ORATE $REGION | aplay -t raw -c 1 -r $ORATE -f float
 ```
 
